@@ -1,142 +1,104 @@
-[Airbnb Reviews Scraper](https://apify.com/sovereigntaylor/airbnb-reviews-scraper?fpr=data)
+[Airbnb Reviews Scraper](https://apify.com/corent1robert/airbnb-reviews-scraper?fpr=data)
 
 # Airbnb Reviews Scraper
 
-Extract Airbnb guest reviews at scale. Scrape full review text, ratings, category scores (cleanliness, accuracy, communication, location, check-in, value), reviewer details, stay duration, host info, and complete listing metadata for any property.
+**Collect every guest review from any Airbnb listing — in one clean table you can open in Excel, Google Sheets, or your BI tool.**
 
-## Features
+No manual scrolling. Paste one link or dozens: each review becomes its own row with rating, comment, date, reviewer name, and host reply when Airbnb shows it. Built for **hosts** monitoring reputation, **revenue managers** comparing properties, and **analysts** who need reliable, structured data.
 
-- Scrape reviews by listing URL or location search
-- Extract full review text with date and rating
-- Reviewer name, location, and stay duration
-- 6 Airbnb category ratings: Cleanliness, Accuracy, Communication, Location, Check-in, Value
-- Listing metadata: title, type, host, superhost status, price, amenities
-- Sort by most recent or most relevant
-- Multi-language support (auto-translation)
-- Multiple extraction strategies: **NEXT_DATA**, deferred-state JSON, API endpoints, DOM parsing
-- Automatic pagination — scrape hundreds or thousands of reviews
-- Anti-detection with rotating user agents and realistic headers
-- Deduplication — no duplicate reviews in output
-- Clean, structured JSON output
+---
 
-## Input
+## What you get
 
-| Field | Type | Default | Description |
-| --- | --- | --- | --- |
-| listingUrls | array | [] | Airbnb listing URLs to scrape reviews from |
-| searchQuery | string | "" | Search by location (e.g., "Paris, France") |
-| maxReviews | number | 500 | Max reviews per listing (0 = unlimited) |
-| sortBy | string | "recent" | Sort: "recent" or "relevant" |
-| language | string | "en" | Review language (ISO 639-1 code) |
-| maxListingsFromSearch | number | 10 | Max listings to discover from search |
-| includeListingDetails | boolean | true | Include listing metadata with each review |
-| includeCategoryRatings | boolean | true | Include 6 category rating scores |
-| proxyConfiguration | object | Apify Residential | Proxy settings (residential recommended) |
+| Column | What it means for you |
+| --- | --- |
+| `listingId` | Airbnb’s numeric listing id — handy if you merge with other data |
+| `listingUrl` | The **exact link you pasted** — easy to match rows back to your list |
+| `listingIndex` / `listingsTotal` | Which listing in your batch (**1 of 5**, **2 of 5**, …) when you run several URLs |
+| `reviewText` | The guest’s comment (in the export language you choose — see below) |
+| `reviewTextOriginal` | How the guest wrote it originally, when Airbnb exposes it — useful when the site translated the main text |
+| `rating` | Star rating as a number |
+| `localizedDate` | **Month and year** you can read at a glance (e.g. “March 2025”) |
+| `publishedAt` | Precise timestamp when available |
+| `reviewerName` | First name when shown |
+| `hostResponse` | Your (or the host’s) public reply, if any |
+| `reviewId` | Stable id when Airbnb provides it |
+| `scrapedAt` | When this row was written |
 
-## Output — Individual Review
+**Need extra columns?** In the **JSON** input, set `"includeVerboseReviewFields": true` to add things like reviewer region, highlight tags, and language flags — handy for deep analysis, heavier files.
+
+**Dataset views in Apify:** use the **Reviews (default export)** view for a compact column set. With **Include all extra fields** (JSON), the dataset still stores every key — open Apify’s built-in **All fields** tab (no separate custom view needed).
+
+---
+
+## How to run
+
+1. Open **Input**.
+2. Under **Listing URLs**, enter **one link per line** (or paste a JSON array of strings — not `{ "url": "…" }` objects).
+3. Click **Run**.
+4. When it finishes, open **Dataset** and download CSV / JSON / Excel.
+
+**Example input:**
 
 ```
 {
-  "listingTitle": "Stunning Eiffel Tower View Apartment",
-  "listingId": "12345678",
-  "listingUrl": "https://www.airbnb.com/rooms/12345678",
-  "reviewId": "r-987654321",
-  "reviewText": "Amazing apartment with breathtaking views of the Eiffel Tower. The host was incredibly responsive and the location is perfect for exploring Paris. Everything was spotlessly clean and exactly as described in the listing. Would absolutely come back!",
-  "rating": 5,
-  "reviewDate": "2026-01-15",
-  "reviewDateRaw": "January 2026",
-  "reviewerName": "Sarah",
-  "reviewerLocation": "New York, United States",
-  "reviewerProfileUrl": "https://www.airbnb.com/users/show/11223344",
-  "reviewerAvatar": "https://a0.muscache.com/im/pictures/user/...",
-  "stayDuration": "5 nights",
-  "stayType": "Leisure",
-  "response": "Thank you Sarah! So glad you enjoyed the view. You're welcome back anytime!",
-  "responseDate": "2026-01-16",
-  "language": "en",
-  "translatedFrom": null,
-  "overallRating": 4.95,
-  "totalReviews": 347,
-  "categoryRatings": {
-    "cleanliness": 4.9,
-    "accuracy": 5.0,
-    "communication": 5.0,
-    "location": 5.0,
-    "checkIn": 4.9,
-    "value": 4.8
-  },
-  "listingDetails": {
-    "propertyType": "Entire apartment",
-    "location": "Paris, Ile-de-France, France",
-    "hostName": "Jean-Pierre",
-    "superhost": true,
-    "pricePerNight": 185,
-    "currency": "USD",
-    "bedrooms": 2,
-    "bathrooms": 1,
-    "maxGuests": 4,
-    "amenities": ["Wifi", "Kitchen", "Washer", "Air conditioning", "Elevator"]
-  },
-  "scrapedAt": "2026-03-02T12:00:00.000Z"
+  "listingUrls": [
+    "https://www.airbnb.fr/rooms/1234567890123456789"
+  ]
 }
 ```
 
-## Use Cases
+You can also pass a single URL as `"url": "https://www.airbnb.com/rooms/…"` in JSON.
 
-- **Property Management**: Monitor guest satisfaction, identify recurring complaints, track improvement over time
-- **Investment Analysis**: Evaluate properties before purchasing — review sentiment reveals true guest experience
-- **Competitor Research**: Analyze competitor listings in your market — understand their strengths and weaknesses
-- **Market Research**: Discover what guests value most in specific locations and property types
-- **Pricing Strategy**: Correlate review scores with pricing to find optimal price points
-- **Quality Benchmarking**: Compare category scores across your portfolio vs. market averages
-- **Guest Experience Design**: Extract actionable insights from guest feedback to improve amenities and services
-- **Due Diligence**: Validate Airbnb income claims with actual review volume and sentiment data
-- **Content Analysis**: Mine real guest language for listing copywriting and marketing
-- **Trend Detection**: Spot emerging issues (noise, cleanliness, safety) before they impact ratings
+---
 
-## Pricing
+## Language & dates
 
-Pay per review scraped — you only pay for successfully extracted reviews. See the Pricing tab for current rates.
+- **Default:** text and month names follow **each listing’s site** (e.g. `airbnb.fr` → French, `airbnb.de` → German). You don’t have to configure anything.
+- **Want everything in one language?** In **JSON**, add e.g. `"localizedLanguage": "en"` so comments and date labels are aligned in English across all listings.
+- **Prefer the guest’s own wording in the main text column?** In JSON: `"preferOriginalReviewText": true`.
 
-## Tips
+Translations come from **Airbnb’s own content** — this actor does not call a separate translation API.
 
-- **Start small**: Test with 1-2 listings and 50 reviews before running large batches
-- **Use proxies**: Residential proxies significantly improve reliability
-- **Sort by recent**: Best for monitoring and trend analysis
-- **Sort by relevant**: Best for overall sentiment understanding
-- **Category ratings**: Available at listing level — great for benchmarking across properties
-- **Language**: Set to your preferred language — Airbnb auto-translates reviews
+---
 
-## Legal
+## Power users (JSON input)
 
-This actor is intended for legitimate research purposes including property management, market analysis, and academic research. Always comply with Airbnb's Terms of Service and applicable data protection regulations. Do not use scraped data for harassment, discrimination, or any unlawful purpose.
+The form stays simple on purpose. Open the **JSON** editor when you need to:
 
-## Integration — Python
+- **Cap or tune the run** — `maxListings`, `maxReviewPages`, `maxReviewsPerListing`, `reviewsPerPage`
+- **Speed vs. caution** — `listingConcurrency` (parallel listings; lower it if Airbnb throttles)
+- **Logs** — `logAllListingUrls` to print every URL in the run log
+- **Fallback control** — `reviewsFeedDisabled` / `useListingPagesOnly` to force page-based collection only
+- **Stays / retries** — check-in/out, guests, timeouts, `maxRequestRetries`, etc.
+
+See **`CHANGELOG.md`** for version history and behaviour changes.
+
+---
+
+## While the actor runs
+
+Progress appears in the run log. A copy is also saved under **Storage → Key-value store → `RUN_LOG`**, so you can review what happened without scrolling the whole console.
+
+---
+
+## Support
+
+Something wrong? Check **`RUN_LOG`** and the run output.
+
+The form uses a **simple URL list** (strings). If you still see old inputs shaped like **`{ "url": "…", "0": "h", … }`**, the actor accepts those too (`url` first, or rebuild from numeric keys).
+
+**Custom integrations or consulting:** [corentin@outreacher.fr](mailto:corentin@outreacher.fr).
+
+---
+
+## Developers (local)
 
 ```
-from apify_client import ApifyClient
-
-client = ApifyClient("YOUR_API_TOKEN")
-run = client.actor("sovereigntaylor/airbnb-reviews-scraper").call(run_input={
-    "searchTerm": "airbnb reviews",
-    "maxResults": 50
-})
-
-for item in client.dataset(run["defaultDatasetId"]).iterate_items():
-    print(f"{item.get('title', item.get('name', 'N/A'))}")
+npm install
+cp input.json.example input.json   # optional; input.json is gitignored locally
+npm start
+npm test
 ```
 
-## Integration — JavaScript
-
-```
-import { ApifyClient } from 'apify-client';
-const client = new ApifyClient({ token: 'YOUR_API_TOKEN' });
-
-const run = await client.actor('sovereigntaylor/airbnb-reviews-scraper').call({
-    searchTerm: 'airbnb reviews',
-    maxResults: 50
-});
-
-const { items } = await client.dataset(run.defaultDatasetId).listItems();
-items.forEach(item => console.log(item.title || item.name || 'N/A'));
-```
+Full test suite: `npm run test:all` — details in **`tests/README.md`**. This actor follows the same Apify layout as **`airbnb-professional-host-scraper`** in the repo (schemas, changelog, dataset views).
