@@ -1,171 +1,142 @@
-[Airbnb Reviews Scraper](https://apify.com/crawlio/airbnb-reviews-scraper?fpr=data)
+[Airbnb Reviews Scraper](https://apify.com/sovereigntaylor/airbnb-reviews-scraper?fpr=data)
 
-## What does Airbnb Reviews Scraper do?
+# Airbnb Reviews Scraper
 
-Airbnb Reviews Scraper extracts review data from public [Airbnb](https://www.airbnb.com) listing URLs.
+Extract Airbnb guest reviews at scale. Scrape full review text, ratings, category scores (cleanliness, accuracy, communication, location, check-in, value), reviewer details, stay duration, host info, and complete listing metadata for any property.
 
-Airbnb Reviews Scraper can scrape:
+## Features
 
-- Review text
-- Review author first name
-- Review date
-- Star rating
-- Reviewer location and tenure when available
-- Host responses when available
-- Total review count
-- Rating breakdowns such as cleanliness, accuracy, check-in, communication, location, and value
+- Scrape reviews by listing URL or location search
+- Extract full review text with date and rating
+- Reviewer name, location, and stay duration
+- 6 Airbnb category ratings: Cleanliness, Accuracy, Communication, Location, Check-in, Value
+- Listing metadata: title, type, host, superhost status, price, amenities
+- Sort by most recent or most relevant
+- Multi-language support (auto-translation)
+- Multiple extraction strategies: **NEXT_DATA**, deferred-state JSON, API endpoints, DOM parsing
+- Automatic pagination — scrape hundreds or thousands of reviews
+- Anti-detection with rotating user agents and realistic headers
+- Deduplication — no duplicate reviews in output
+- Clean, structured JSON output
 
-## Why scrape Airbnb reviews?
+## Input
 
-Airbnb reviews are useful for hospitality research, guest experience analysis, competitor monitoring, and listing quality checks.
+| Field | Type | Default | Description |
+| --- | --- | --- | --- |
+| listingUrls | array | [] | Airbnb listing URLs to scrape reviews from |
+| searchQuery | string | "" | Search by location (e.g., "Paris, France") |
+| maxReviews | number | 500 | Max reviews per listing (0 = unlimited) |
+| sortBy | string | "recent" | Sort: "recent" or "relevant" |
+| language | string | "en" | Review language (ISO 639-1 code) |
+| maxListingsFromSearch | number | 10 | Max listings to discover from search |
+| includeListingDetails | boolean | true | Include listing metadata with each review |
+| includeCategoryRatings | boolean | true | Include 6 category rating scores |
+| proxyConfiguration | object | Apify Residential | Proxy settings (residential recommended) |
 
-Here are some ways you can use the data:
-
-- Track guest sentiment across one or more listings
-- Monitor recurring complaints or praised amenities
-- Compare review volume and ratings between competing properties
-- Build hospitality datasets for analytics or machine learning
-- Audit listing quality and guest experience over time
-
-If you would like more inspiration on how scraping Airbnb could help your business or organization, check out our [industry pages](https://apify.com/industries).
-
-## How to scrape Airbnb reviews
-
-It's easy to scrape Airbnb reviews with Airbnb Reviews Scraper. Just follow these steps:
-
-1. Click on **Try for free**.
-2. Select operation:
-
-- **Reviews** -> fetch paginated review records
-- **Reviews summary** -> fetch review count and rating breakdown
-3. Enter one Airbnb room URL or a list of URLs.
-4. Click on **Run**.
-5. When the Actor has finished, preview or download your data from the **Dataset** tab.
-
-## How much will it cost to scrape Airbnb reviews?
-
-Apify gives you $5 free usage credits every month on the [Apify Free plan](https://apify.com/pricing). The `reviews` operation returns one row per scraped review, so usage scales with the number of reviews you request and the number of reviews Airbnb returns.
-
-For regular review monitoring or larger batches, use an Apify paid plan. See [Apify pricing](https://apify.com/pricing) for current options.
-
-## Results
-
-The `reviews` operation returns one dataset row per scraped review.
-
-Here is a sample review item returned by the Actor:
+## Output — Individual Review
 
 ```
 {
-  "url": "https://www.airbnb.com/rooms/992970965790772607",
-  "review_offset": 0,
-  "author": "Amal",
-  "date": "2026-05-04",
-  "text": "Had a very nice stay here; Lily was helpful and friendly. The room was clean and was tidied daily. I would recommend Lily as a host.",
-  "star_rating": "5",
-  "reviewer_location": "N/A",
-  "reviewer_tenure": "10 years on Airbnb",
-  "stay_type": "N/A",
-  "avatar_url": "https://a0.muscache.com/im/pictures/user/3e441f05-ab47-49e8-a3b2-773b388dfb08.jpg"
-}
-```
-
-## Supported operations
-
-The Actor supports two operations:
-
-- `reviews` -> fetch review records from one or more Airbnb listing URLs
-- `reviews_summary` -> fetch total review count and rating breakdown
-
----
-
-### Reviews
-
-Use this operation when you need individual review records.
-
-The dataset contains one row per review. For example, `limit: 500` can return up to 500 rows for each listing URL. Leave `limit` empty to scrape all available reviews.
-
-**Limit:** Optional. Actual returned reviews may be lower if the listing has fewer reviews or Airbnb stops pagination earlier.
-
-**Example input:**
-
-```
-{
-  "operation": "reviews",
-  "reviews": {
-    "url": "https://www.airbnb.com/rooms/992970965790772607",
-    "offset": 0,
-    "limit": 20
-  }
-}
-```
-
-**Batch input:**
-
-```
-{
-  "operation": "reviews",
-  "reviews": {
-    "urls": [
-      "https://www.airbnb.com/rooms/11710116",
-      "https://www.airbnb.com/rooms/22463977"
-    ],
-    "offset": 0,
-    "limit": 10
-  }
-}
-```
-
----
-
-### Reviews summary
-
-Use this operation when you only need review counts and rating breakdowns.
-
-**Example input:**
-
-```
-{
-  "operation": "reviews_summary",
-  "reviews_summary": {
-    "url": "https://www.airbnb.com/rooms/992970965790772607"
-  }
-}
-```
-
-**Example summary row:**
-
-```
-{
-  "url": "https://www.airbnb.com/rooms/992970965790772607",
-  "rating_breakdown": {
-    "overall": "4.94",
-    "cleanliness": "5.0",
-    "accuracy": "4.9",
-    "check_in": "4.9",
-    "communication": "4.9",
-    "location": "4.8",
-    "value": "4.9",
-    "star_distribution": {}
+  "listingTitle": "Stunning Eiffel Tower View Apartment",
+  "listingId": "12345678",
+  "listingUrl": "https://www.airbnb.com/rooms/12345678",
+  "reviewId": "r-987654321",
+  "reviewText": "Amazing apartment with breathtaking views of the Eiffel Tower. The host was incredibly responsive and the location is perfect for exploring Paris. Everything was spotlessly clean and exactly as described in the listing. Would absolutely come back!",
+  "rating": 5,
+  "reviewDate": "2026-01-15",
+  "reviewDateRaw": "January 2026",
+  "reviewerName": "Sarah",
+  "reviewerLocation": "New York, United States",
+  "reviewerProfileUrl": "https://www.airbnb.com/users/show/11223344",
+  "reviewerAvatar": "https://a0.muscache.com/im/pictures/user/...",
+  "stayDuration": "5 nights",
+  "stayType": "Leisure",
+  "response": "Thank you Sarah! So glad you enjoyed the view. You're welcome back anytime!",
+  "responseDate": "2026-01-16",
+  "language": "en",
+  "translatedFrom": null,
+  "overallRating": 4.95,
+  "totalReviews": 347,
+  "categoryRatings": {
+    "cleanliness": 4.9,
+    "accuracy": 5.0,
+    "communication": 5.0,
+    "location": 5.0,
+    "checkIn": 4.9,
+    "value": 4.8
   },
-  "reviews_count": 515
+  "listingDetails": {
+    "propertyType": "Entire apartment",
+    "location": "Paris, Ile-de-France, France",
+    "hostName": "Jean-Pierre",
+    "superhost": true,
+    "pricePerNight": 185,
+    "currency": "USD",
+    "bedrooms": 2,
+    "bathrooms": 1,
+    "maxGuests": 4,
+    "amenities": ["Wifi", "Kitchen", "Washer", "Air conditioning", "Elevator"]
+  },
+  "scrapedAt": "2026-03-02T12:00:00.000Z"
 }
 ```
 
-## Proxy support
+## Use Cases
 
-Airbnb may show temporary verification pages or rate-limit traffic. If that happens, enable Apify Proxy in the **Proxy configuration** section. The Actor supports Apify proxy configuration and rotates to a fresh proxy session when it detects a temporary upstream block.
+- **Property Management**: Monitor guest satisfaction, identify recurring complaints, track improvement over time
+- **Investment Analysis**: Evaluate properties before purchasing — review sentiment reveals true guest experience
+- **Competitor Research**: Analyze competitor listings in your market — understand their strengths and weaknesses
+- **Market Research**: Discover what guests value most in specific locations and property types
+- **Pricing Strategy**: Correlate review scores with pricing to find optimal price points
+- **Quality Benchmarking**: Compare category scores across your portfolio vs. market averages
+- **Guest Experience Design**: Extract actionable insights from guest feedback to improve amenities and services
+- **Due Diligence**: Validate Airbnb income claims with actual review volume and sentiment data
+- **Content Analysis**: Mine real guest language for listing copywriting and marketing
+- **Trend Detection**: Spot emerging issues (noise, cleanliness, safety) before they impact ratings
 
-## Tips for scraping Airbnb reviews
+## Pricing
 
-- Use `limit` to control cost and runtime.
-- Leave `limit` empty only when you want all available reviews for each listing.
-- Use `offset` to continue from a later review page.
-- Use `reviews_summary` first if you only need counts and ratings.
-- Use batch URLs when comparing multiple listings.
-- Schedule regular runs to monitor changes over time.
+Pay per review scraped — you only pay for successfully extracted reviews. See the Pricing tab for current rates.
 
-## Is it legal to scrape Airbnb?
+## Tips
 
-Note that personal data is protected by GDPR in the European Union and by other regulations around the world. You should not scrape personal data unless you have a legitimate reason to do so. If you're unsure whether your reason is legitimate, consult your lawyers.
+- **Start small**: Test with 1-2 listings and 50 reviews before running large batches
+- **Use proxies**: Residential proxies significantly improve reliability
+- **Sort by recent**: Best for monitoring and trend analysis
+- **Sort by relevant**: Best for overall sentiment understanding
+- **Category ratings**: Available at listing level — great for benchmarking across properties
+- **Language**: Set to your preferred language — Airbnb auto-translates reviews
 
-We also recommend that you read our blog post: [is web scraping legal?](https://blog.apify.com/is-web-scraping-legal/)
+## Legal
+
+This actor is intended for legitimate research purposes including property management, market analysis, and academic research. Always comply with Airbnb's Terms of Service and applicable data protection regulations. Do not use scraped data for harassment, discrimination, or any unlawful purpose.
+
+## Integration — Python
+
+```
+from apify_client import ApifyClient
+
+client = ApifyClient("YOUR_API_TOKEN")
+run = client.actor("sovereigntaylor/airbnb-reviews-scraper").call(run_input={
+    "searchTerm": "airbnb reviews",
+    "maxResults": 50
+})
+
+for item in client.dataset(run["defaultDatasetId"]).iterate_items():
+    print(f"{item.get('title', item.get('name', 'N/A'))}")
+```
+
+## Integration — JavaScript
+
+```
+import { ApifyClient } from 'apify-client';
+const client = new ApifyClient({ token: 'YOUR_API_TOKEN' });
+
+const run = await client.actor('sovereigntaylor/airbnb-reviews-scraper').call({
+    searchTerm: 'airbnb reviews',
+    maxResults: 50
+});
+
+const { items } = await client.dataset(run.defaultDatasetId).listItems();
+items.forEach(item => console.log(item.title || item.name || 'N/A'));
+```
